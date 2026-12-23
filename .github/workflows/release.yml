@@ -1,0 +1,85 @@
+# Quando pubblichi una release vx.y.z: controlla il tag, ripete le prove, allega lo zip con il suo SHA-256
+# e la annuncia su Discord. Rilanciandolo a mano lo zip viene sostituito, non raddoppiato.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag della release (es. v2.0.0)"
+        required: true
+      salta_test:
+        description: "Allega lo zip anche se le prove falliscono"
+        type: boolean
+        default: false
+      annuncia_discord:
+        description: "Annuncia la release anche su Discord"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  zip:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Il tag coincide con la versione
+        run: |
+          atteso="v$(node -p "require('./version.json').version")"
+          [ "$TAG" = "$atteso" ] || { echo "::error::Il tag è $TAG ma version.json dice $atteso"; exit 1; }
+
+      - name: Controlli, lint e test di unità
+        if: ${{ !inputs.salta_test }}
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm test
+
+      - name: Zip e SHA-256
+        run: |
+          zip="PlaylistScrubber-${TAG#v}.zip"
+          git archive --format=zip --prefix=PlaylistScrubber/ --output="$zip" HEAD
+          sha256sum "$zip" > "$zip.sha256"
+          gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+          echo "ZIP=$zip" >> "$GITHUB_ENV"
+
+      - name: Annuncio su Discord
+        if: ${{ github.event_name == 'release' || inputs.annuncia_discord }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::warning::Manca il segreto DISCORD_WEBHOOK_URL: niente annuncio."
+            exit 0
+          fi
+          case "$DISCORD_WEBHOOK_URL" in
+            https://discord.com/api/webhooks/*|https://discordapp.com/api/webhooks/*) ;;
+            *) echo "::error::DISCORD_WEBHOOK_URL non è l'indirizzo di un webhook di Discord"; exit 1 ;;
+          esac
+          gh release view "$TAG" --json name,body,url > release.json
+          jq -n --slurpfile r release.json --arg zip "$ZIP" --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" '
+            $r[0] as $r | {
+              username: "PlaylistScrubber",
+              allowed_mentions: { parse: [] },
+              embeds: [{
+                title: (if ($r.name // "") == "" then "PlaylistScrubber \($tag)" else $r.name end)[0:250],
+                url: $r.url,
+                description: (($r.body // "")[0:3500] + "\n\n[\($zip)](https://github.com/\($repo)/releases/download/\($tag)/\($zip))")
+              }]
+            }' > annuncio.json
+          codice=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data @annuncio.json "$DISCORD_WEBHOOK_URL")
+          [ "$codice" = 200 ] || [ "$codice" = 204 ] || { echo "::error::Discord ha risposto $codice"; exit 1; }

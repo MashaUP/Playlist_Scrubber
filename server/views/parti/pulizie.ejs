@@ -1,0 +1,54 @@
+<h2 id="t-pulizie" data-aperte="<%= aperte ? 'si' : 'no' %>">Le tue richieste</h2>
+<% if (!pulizie.length) { %>
+  <p class="vuoto">Ancora nessuna. Quando ne invii una, qui vedi a che punto è e che cosa ha trovato.</p>
+<% } else { %>
+<ul class="pulizie">
+  <% for (const p of pulizie) {
+       const { nome } = servizi[p.servizio];
+       const indirizzo = p.servizio === 'spotify' ? `https://open.spotify.com/playlist/${p.playlist}` : `https://www.youtube.com/playlist?list=${p.playlist}`;
+       const voci = conta(p.controllati, 'voce controllata', 'voci controllate');
+       const elenco = p.anteprima ? p.trovati : p.rimossi; %>
+    <li>
+      <p class="riga">
+        <a href="<%= indirizzo %>" rel="noopener" target="_blank">Playlist di <%= nome %></a>
+        <time datetime="<%= p.creata.toISOString() %>"><%= ora(p.creata) %></time>
+        <span class="stato <%= p.stato.replace(' ', '-') %>"><%= p.anteprima && p.stato === 'finita' ? 'anteprima' : p.stato %></span>
+      </p>
+      <p class="esito">
+        <% if (p.stato === 'in coda') { %>
+          <%= p.tentativi ? `${nome} non rispondeva: riprovo tra poco (tentativo ${p.tentativi + 1} di 3).` : 'Parte appena un lavoratore è libero.' %>
+        <% } else if (p.stato === 'in corso') { %>
+          <%= !p.controllati ? 'Sto leggendo la playlist.' : p.anteprima ? `${voci}.` : `${voci}: tolte ${p.rimossi.length} su ${p.trovati.length}.` %>
+        <% } else if (p.stato === 'fallita') { %>
+          <%= p.errore %><%= p.rimossi.length ? ` Prima di fermarsi ha tolto ${conta(p.rimossi.length, 'voce', 'voci')}.` : '' %>
+        <% } else if (!p.trovati.length) { %>
+          <%= p.controllati ? `${voci}: sono tutte disponibili.` : 'La playlist è vuota.' %>
+        <% } else if (p.anteprima) { %>
+          <%= voci %>: <%= conta(p.trovati.length, 'non è più disponibile', 'non sono più disponibili') %>.
+        <% } else { %>
+          <%= voci %>: <%= conta(p.rimossi.length, 'tolta', 'tolte') %>.
+        <% } %>
+        <% if (p.bloccati) { %>
+          <%= conta(p.bloccati, 'voce non ha più un codice: toglila', 'voci non hanno più un codice: toglile') %> a mano dall'app di <%= nome %>.
+        <% } %>
+      </p>
+      <% if (elenco.length) { %>
+        <details data-id="<%= p._id %>">
+          <summary><%= p.anteprima ? 'Che cosa verrebbe tolto' : 'Che cosa è stato tolto' %></summary>
+          <ol class="scaletta">
+            <% for (const { titolo } of elenco) { %>
+              <li<% if (!p.anteprima) { %> class="tolta"><s><%= titolo %></s><% } else { %>><%= titolo %><% } %></li>
+            <% } %>
+          </ol>
+        </details>
+      <% } %>
+      <% if (confermabili.includes(p)) { %>
+        <form method="post" action="/<%= p.servizio %>/scrub_playlist">
+          <input type="hidden" name="playlist_id" value="<%= p.playlist %>">
+          <button class="bottone">Togli <%= conta(p.trovati.length, 'questa voce', 'voci').replace(/^1 /, '') %></button>
+        </form>
+      <% } %>
+    </li>
+  <% } %>
+</ul>
+<% } %>

@@ -1,0 +1,46 @@
+<%- include('parti/testa') %>
+<h1>API</h1>
+<p>Le richieste e le risposte sono in JSON. Il collegamento con Spotify o YouTube si fa una volta sola, dal sito: serve il permesso dato nella loro pagina.</p>
+<section>
+  <h2>Come si usa</h2>
+  <p>Chiedi un token con nome utente e password. Vale un'ora e va nell'intestazione <code>x-access-token</code>.</p>
+<pre><code>curl -k -X POST <%= indirizzo %>/oauth/login/api \
+  -H 'Content-Type: application/json' \
+  -d '{"uname":"nome","pword":"password"}'
+
+curl -k -X POST <%= indirizzo %>/spotify/scrub_playlist/api \
+  -H 'x-access-token: IL_TOKEN' -H 'Content-Type: application/json' \
+  -d '{"playlist_id":"https://open.spotify.com/playlist/…","anteprima":true}'</code></pre>
+  <p class="aiuto"><code>-k</code> serve solo con il certificato di prova, che i programmi non riconoscono.</p>
+</section>
+<section>
+  <h2>Account</h2>
+  <div class="scorri"><table>
+    <thead><tr><th>Richiesta</th><th>Che cosa fa</th><th>Risposta</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /oauth/signup/api</code></td><td>Crea un account con <code>uname</code> e <code>pword</code></td><td>200, oppure 409 se il nome è preso</td></tr>
+      <tr><td><code>POST /oauth/login/api</code></td><td>Con <code>uname</code> e <code>pword</code> dà il token</td><td>200 con <code>accessToken</code></td></tr>
+      <tr><td><code>GET /user/data/api</code></td><td>Nome utente e account collegati</td><td>200</td></tr>
+      <tr><td><code>GET /api/test</code></td><td>Dice se il token vale ancora</td><td>200 oppure 401</td></tr>
+      <tr><td><code>DELETE /oauth/delete/api</code></td><td>Con <code>uname</code> e <code>pword</code> elimina l'account</td><td>200</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>Playlist</h2>
+  <p>Al posto di <code>spotify</code> si può scrivere <code>youtube</code>.</p>
+  <div class="scorri"><table>
+    <thead><tr><th>Richiesta</th><th>Che cosa fa</th><th>Risposta</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /spotify/scrub_playlist/api</code></td><td><code>playlist_id</code>: link o codice. <code>anteprima</code>: se vera, non toglie niente</td><td>202 con l'<code>id</code> della richiesta</td></tr>
+      <tr><td><code>GET /jobs/:id/api</code></td><td>A che punto è una richiesta e che cosa ha trovato</td><td>200</td></tr>
+      <tr><td><code>GET /jobs/api</code></td><td>Le ultime 10 richieste</td><td>200</td></tr>
+      <tr><td><code>DELETE /spotify/delete_access_data/api</code></td><td>Scollega l'account e cancella i permessi salvati</td><td>200</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>Errori</h2>
+  <p>Ogni errore ha un campo <code>message</code> in italiano. 400: richiesta scritta male. 401: token mancante, sbagliato o scaduto. 403: account non collegato. 409: quella playlist è già in lavorazione. 429: troppi tentativi, aspetta un quarto d'ora. 503: la coda non risponde oppure il servizio è spento.</p>
+</section>
+<%- include('parti/piede') %>

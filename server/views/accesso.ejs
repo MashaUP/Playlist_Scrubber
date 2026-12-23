@@ -1,0 +1,14 @@
+<%- include('parti/testa') %>
+<div class="modulo">
+  <h1>Accedi</h1>
+  <% if (errore) { %><p class="avviso male" role="alert"><%= errore %></p><% } %>
+  <form method="post" action="/oauth/login">
+    <label for="uname">Nome utente</label>
+    <input id="uname" name="uname" type="text" value="<%= nome %>" autocomplete="username" autocapitalize="none" spellcheck="false" required <%= nome ? '' : 'autofocus' %>>
+    <label for="pword">Password</label>
+    <input id="pword" name="pword" type="password" autocomplete="current-password" required <%= nome ? 'autofocus' : '' %>>
+    <button class="bottone">Accedi</button>
+  </form>
+  <p>Non hai un account? <a href="/oauth/signup">Crealo</a>.</p>
+</div>
+<%- include('parti/piede') %>

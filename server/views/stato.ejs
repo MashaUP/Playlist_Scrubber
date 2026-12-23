@@ -1,0 +1,32 @@
+<%- include('parti/testa', { script: 'copia.js' }) %>
+<h1>Stato e aggiornamenti</h1>
+<section>
+  <h2>Versione <%= versione %></h2>
+  <% if (aggiornamento?.stato === 'nuova') { %>
+    <div class="avviso bene" role="status">
+      <p>È uscita la versione <%= aggiornamento.versione %>. Scarica il codice da <a href="<%= link.github.url %>/releases" rel="noopener" target="_blank">GitHub</a>, copiaci sopra il tuo file <code>.env</code> e rilancia <code>docker compose up --build -d</code>.</p>
+      <% if (aggiornamento.note.length) { %><ul><% for (const nota of aggiornamento.note) { %><li><%= nota %></li><% } %></ul><% } %>
+    </div>
+  <% } else if (aggiornamento?.stato === 'attuale') { %>
+    <p class="avviso bene" role="status">È la versione più recente.</p>
+  <% } else if (aggiornamento) { %>
+    <p class="avviso male" role="alert">Controllo non riuscito. <%= aggiornamento.messaggio %></p>
+  <% } %>
+  <form method="post" action="/stato"><button class="bottone leggero">Cerca aggiornamento</button></form>
+</section>
+<section>
+  <h2>Sistema</h2>
+  <dl class="righe">
+    <div><dt>Nodo che ha risposto</dt><dd><%= stato.nodo %></dd></div>
+    <div><dt>Database</dt><dd><%= stato.database ? 'Funziona' : 'Non risponde' %></dd></div>
+    <div><dt>Coda</dt><dd><%= stato.coda ? conta(stato.coda.attesa, 'richiesta in attesa', 'richieste in attesa') : 'Non risponde' %></dd></div>
+    <div><dt>Lavoratori</dt><dd><%= stato.coda ? stato.coda.lavoratori || 'Nessuno in ascolto: le richieste restano in coda' : 'Non si sa' %></dd></div>
+  </dl>
+</section>
+<section>
+  <h2>Report per le segnalazioni</h2>
+  <p>Contiene solo stati e conteggi: niente nomi, password, chiavi o playlist.</p>
+  <textarea id="report" rows="11" readonly aria-label="Report"><%= report %></textarea>
+  <p><button class="bottone leggero" id="copia" type="button" hidden>Copia il report</button> <span id="copiato" role="status"></span></p>
+</section>
+<%- include('parti/piede') %>

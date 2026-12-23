@@ -1,0 +1,29 @@
+name: Segnala un problema
+description: Qualcosa non funziona come dovrebbe
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Non incollare** il file `.env`, chiavi, token o password."
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Che cosa è successo
+      description: "Che cosa ti aspettavi e che cosa è successo. Copia per intero l'eventuale messaggio di errore."
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Come ripeterlo
+      placeholder: |
+        1. Apro…
+        2. Premo…
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: "In fondo alla pagina: «Stato e aggiornamenti» › «Copia il report». Non contiene dati personali."
+      render: text
+    validations:
+      required: true

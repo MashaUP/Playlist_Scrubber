@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.version()'"
+          --health-interval 5s --health-timeout 10s --health-retries 12
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        ports: ["5672:5672"]
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 10s --health-retries 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: npm ci --no-audit --no-fund
+      - name: Controlli, lint e test di unità
+        run: npm test
+      - name: Integrazione con MongoDB e RabbitMQ
+        run: npm run test:integrazione
+      - name: Prova dal browser
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          npm run test:e2e
+
+  contenitori:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configurazione di prova, senza chiavi
+        run: sed "s/^SECRET=$/SECRET=$(openssl rand -hex 32)/" .env.example > .env
+      - name: Accensione
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Rispondono tutti e due i nodi
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do curl -fsSk --retry 10 --retry-connrefused --retry-delay 1 https://127.0.0.1:8443/salute; echo; done | tee risposte.txt
+          grep -q node1 risposte.txt
+          grep -q node2 risposte.txt
+      - name: Registri, se qualcosa non va
+        if: failure()
+        run: docker compose logs --no-color | tail -200

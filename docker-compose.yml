@@ -1,0 +1,91 @@
+# Otto contenitori: nginx, due nodi web, tre lavoratori, MongoDB e RabbitMQ.
+# Avvio: docker compose up --build -d      Fine: docker compose down      Anche i dati: docker compose down -v
+name: playlist-scrubber
+
+x-app: &app
+  image: playlist-scrubber
+  env_file: .env
+  init: true
+  restart: unless-stopped
+  networks: [retro]
+  depends_on:
+    mongo: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+
+x-web: &web
+  <<: *app
+  networks: [fronte, retro]
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/salute').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    interval: 5s
+    timeout: 5s
+    retries: 6
+    start_period: 20s
+
+services:
+  nginx:
+    build: ./nginx
+    restart: unless-stopped
+    environment:
+      BASE_URL: ${BASE_URL:-https://127.0.0.1:8443}
+    # Solo da questo computer. Per aprirlo alla rete togli «127.0.0.1:» e leggi SECURITY.md.
+    ports:
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8080:80"
+    volumes: ["certificati:/etc/nginx/cert"]
+    networks: [fronte]
+    depends_on:
+      node1: { condition: service_healthy }
+      node2: { condition: service_healthy }
+
+  node1:
+    <<: *web
+    build: .
+    environment: { INSTANCE: node1 }
+
+  node2:
+    <<: *web
+    environment: { INSTANCE: node2 }
+
+  worker:
+    <<: *app
+    command: ["node", "worker/index.js"]
+    # Alla chiusura finisce la playlist che sta leggendo; se non fa in tempo, il messaggio torna in coda.
+    stop_grace_period: 30s
+    deploy: { replicas: 3 }
+
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes: ["dati:/data/db"]
+    networks: [retro]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 6
+      start_period: 20s
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    # Il nome fisso serve a ritrovare le code dopo un riavvio.
+    hostname: rabbitmq
+    ports: ["127.0.0.1:15672:15672"]
+    volumes: ["coda:/var/lib/rabbitmq"]
+    networks: [retro]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+
+networks:
+  fronte:
+  retro:
+
+volumes:
+  dati:
+  coda:
+  certificati:

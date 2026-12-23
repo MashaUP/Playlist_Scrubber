@@ -1,0 +1,32 @@
+<%- include('parti/testa') %>
+<h1><%= utente.uname %></h1>
+<section>
+  <h2>Account collegati</h2>
+  <ul class="righe">
+    <% for (const [servizio, nome, inizio] of [['spotify', 'Spotify', '/oauth/spotify/login'], ['youtube', 'YouTube', '/googlelogin/init']]) { %>
+      <li>
+        <strong><%= nome %></strong>
+        <% if (utente[`${servizio}_has_permission`]) { %>
+          <span>Collegato</span>
+          <form method="post" action="/<%= servizio %>/delete_access_data"><button class="bottone leggero">Scollega <%= nome %></button></form>
+        <% } else if (disponibili[servizio]) { %>
+          <span>Non collegato</span>
+          <a class="bottone leggero" href="<%= inizio %>">Collega <%= nome %></a>
+        <% } else { %>
+          <span>Spento: mancano le chiavi dell'applicazione</span>
+        <% } %>
+      </li>
+    <% } %>
+  </ul>
+  <p class="aiuto">Scollegando un account i suoi permessi vengono cancellati da qui. Quello di Google viene anche revocato; per Spotify puoi farlo tu da <a href="https://www.spotify.com/account/apps/" rel="noopener" target="_blank">Gestisci app</a>.</p>
+</section>
+<section>
+  <h2>Elimina l'account</h2>
+  <p>Cancella il tuo nome, i collegamenti e lo storico delle richieste. Non si può annullare. Le tue playlist non cambiano.</p>
+  <form class="stretto" method="post" action="/oauth/delete">
+    <label for="pword">Conferma con la password</label>
+    <input id="pword" name="pword" type="password" autocomplete="current-password" required>
+    <button class="bottone pericolo">Elimina l'account</button>
+  </form>
+</section>
+<%- include('parti/piede') %>

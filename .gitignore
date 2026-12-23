@@ -1,0 +1,14 @@
+# Segreti: mai nel repository
+.env
+.env.*
+!.env.example
+*.key
+*.crt
+*.pem
+
+node_modules/
+dist/
+__pycache__/
+.DS_Store
+.vscode/
+.idea/

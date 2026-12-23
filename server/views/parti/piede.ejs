@@ -1,0 +1,13 @@
+  </main>
+  <footer class="piede">
+    <div class="colonna">
+      <span>Versione <%= versione %></span>
+      <% if (collegato) { %><a href="/stato">Stato e aggiornamenti</a><% } %>
+      <a href="/api-docs">API</a>
+      <% for (const voce of Object.values(link)) { if (voce.enabled) { %>
+        <a href="<%= voce.url %>" rel="noopener" target="_blank"><%= voce.label %></a>
+      <% } } %>
+    </div>
+  </footer>
+</body>
+</html>

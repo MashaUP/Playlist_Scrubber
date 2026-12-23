@@ -1,0 +1,31 @@
+<%- include('parti/testa') %>
+<div class="benvenuto">
+  <section>
+    <h1>Togli dalle playlist quello che non si ascolta più</h1>
+    <p class="guida">Incolla il link di una tua playlist di Spotify o YouTube. PlaylistScrubber la legge tutta, ti mostra i brani e i video spariti e li toglie.</p>
+    <p class="azioni">
+      <a class="bottone" href="/oauth/signup">Crea un account</a>
+      <a class="bottone leggero" href="/oauth">Accedi</a>
+    </p>
+  </section>
+  <figure>
+    <ol class="scaletta">
+      <li>Domenica lenta</li>
+      <li>Il treno delle 7 e 40</li>
+      <li class="tolta"><s>Video eliminato</s></li>
+      <li>Vetri appannati</li>
+      <li class="tolta"><s>Notte in tangenziale</s></li>
+      <li>Ultimo giro</li>
+    </ol>
+    <figcaption>Esempio: due voci su sei non sono più disponibili.</figcaption>
+  </figure>
+</div>
+<section class="come">
+  <h2>Come funziona</h2>
+  <ol>
+    <li><strong>Collega l'account.</strong> Il permesso lo dai sulla pagina di Spotify o di Google: la tua password resta a loro.</li>
+    <li><strong>Incolla il link.</strong> Con l'anteprima vedi prima che cosa verrebbe tolto.</li>
+    <li><strong>Lascia fare.</strong> La richiesta va in coda e puoi chiudere la pagina: il risultato resta qui per 30 giorni.</li>
+  </ol>
+</section>
+<%- include('parti/piede') %>

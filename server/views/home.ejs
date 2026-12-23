@@ -1,0 +1,30 @@
+<%- include('parti/testa', { script: 'aggiorna.js' }) %>
+<h1>Pulisci una playlist</h1>
+<div class="banco">
+  <% for (const [servizio, { nome }] of Object.entries(servizi)) {
+       const collegato = utente[`${servizio}_has_permission`];
+       const esempio = servizio === 'spotify' ? 'https://open.spotify.com/playlist/…' : 'https://www.youtube.com/playlist?list=…'; %>
+    <section aria-labelledby="t-<%= servizio %>">
+      <h2 id="t-<%= servizio %>"><%= nome %></h2>
+      <% if (!disponibili[servizio]) { %>
+        <p>Spento: chi gestisce l'app non ha ancora inserito le chiavi di <%= nome %>.</p>
+      <% } else if (!collegato) { %>
+        <p>Per leggere e modificare le tue playlist serve il tuo permesso. Lo togli quando vuoi dalla pagina Account.</p>
+        <p><a class="bottone" href="<%= servizio === 'spotify' ? '/oauth/spotify/login' : '/googlelogin/init' %>">Collega <%= nome %></a></p>
+      <% } else { %>
+        <form method="post" action="/<%= servizio %>/scrub_playlist">
+          <label for="p-<%= servizio %>">Link della playlist</label>
+          <input id="p-<%= servizio %>" name="playlist_id" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="<%= esempio %>" maxlength="300" required>
+          <p class="azioni">
+            <button class="bottone" name="anteprima" value="1">Mostra che cosa è sparito</button>
+            <button class="bottone leggero" name="anteprima" value="0">Togli subito</button>
+          </p>
+        </form>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+<section id="pulizie" aria-labelledby="t-pulizie" aria-live="polite">
+  <%- include('parti/pulizie') %>
+</section>
+<%- include('parti/piede') %>

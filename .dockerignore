@@ -1,0 +1,9 @@
+# Nell'immagine entra solo quello che serve: mai .env, certificati, prove o dipendenze di sviluppo.
+*
+!package.json
+!package-lock.json
+!version.json
+!links.json
+!common
+!server
+!worker

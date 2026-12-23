@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "date": "2026-12-23",
+  "notes": [
+    "Riscritto il codice dell'esame: collegamenti, coda e lavoratori ora funzionano davvero",
+    "Anteprima delle voci sparite prima di toglierle, con lo storico delle pulizie",
+    "Nuove API di Spotify (2026) e rinnovo automatico dei permessi",
+    "Accesso, sessioni e token messi in sicurezza"
+  ]
+}

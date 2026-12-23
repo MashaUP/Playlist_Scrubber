@@ -1,0 +1,3 @@
+# Gli script girano in Linux: con i ritorni a capo di Windows non partono.
+* text=auto eol=lf
+*.png binary

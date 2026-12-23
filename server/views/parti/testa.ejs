@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titolo ? `${titolo} – ${nomeApp}` : nomeApp %></title>
+  <link rel="icon" href="/icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/stile.css?v=<%= versione %>">
+  <% if (locals.script) { %><script src="/<%= script %>?v=<%= versione %>" defer></script><% } %>
+</head>
+<body>
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+  <header class="testata">
+    <div class="colonna">
+      <a class="marchio" href="/"><%= nomeApp %></a>
+      <nav aria-label="Principale">
+        <% if (collegato) { %>
+          <a href="/">Playlist</a>
+          <a href="/user/data">Account</a>
+          <form method="post" action="/oauth/logout"><button class="voce">Esci</button></form>
+        <% } else { %>
+          <a href="/oauth">Accedi</a>
+          <a href="/oauth/signup">Crea un account</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main id="contenuto" class="colonna">
+    <% if (avviso) { %>
+      <p class="avviso <%= avviso.tipo %>" role="<%= avviso.tipo === 'male' ? 'alert' : 'status' %>"><%= avviso.testo %></p>
+    <% } %>
