@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "project": "progetto-reti",
-  "revision": 1,
+  "revision": 2,
   "links": {
-    "github": { "url": "https://github.com/MashaUP/Progetto_Reti", "enabled": true, "label": "GitHub" },
+    "github": { "url": "https://github.com/MashaUP/Playlist_Scrubber", "enabled": true, "label": "GitHub" },
     "discord": { "url": "https://discord.gg/EPsbQCuAkx", "enabled": true, "label": "Discord" },
     "kofi": { "url": "https://ko-fi.com/mashaup", "enabled": false, "label": "Ko-fi" }
   }

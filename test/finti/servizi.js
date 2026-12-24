@@ -65,7 +65,7 @@ export async function apriFinti({ porta = 0 } = {}) {
       durata: 3600,
       ritardo: 0,
       version: { version: '9.9.9', notes: ['Una novità'] },
-      links: { links: { github: { url: 'https://github.com/MashaUP/Progetto_Reti' }, discord: { url: 'https://discord.gg/nuovo' }, kofi: { url: 'https://sito-sbagliato.example/x' } } },
+      links: { links: { github: { url: 'https://github.com/MashaUP/Playlist_Scrubber' }, discord: { url: 'https://discord.gg/nuovo' }, kofi: { url: 'https://sito-sbagliato.example/x' } } },
     });
     guasti.length = chiamate.length = 0;
     codici.clear();
